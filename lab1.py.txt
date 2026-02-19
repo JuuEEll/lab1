@@ -1,0 +1,57 @@
+import urllib.request
+import urllib.parse
+import json
+import os
+
+TOKEN = "y0__xDGgtSbBRjxhT4gkIePvhZs6pTY21vP2zMy2Nls0Hg2Vtpxng"
+FILE_NAME = "readme.txt.txt" 
+def upload_file():
+   
+    if not os.path.exists(FILE_NAME):
+        print(f"❌ Файл {FILE_NAME} не найден!")
+        return False
+    
+    
+    print("🔄 Получаю ссылку для загрузки...")
+    
+    url = "https://cloud-api.yandex.net/v1/disk/resources/upload"
+    params = {
+        "path": f"app:/{FILE_NAME}",
+        "overwrite": "true"
+    }
+    
+    
+    url_with_params = url + "?" + urllib.parse.urlencode(params)
+    
+    
+    request = urllib.request.Request(url_with_params)
+    request.add_header("Authorization", f"OAuth {TOKEN}")
+    
+    try:
+       
+        response = urllib.request.urlopen(request)
+        data = json.loads(response.read().decode())
+        upload_url = data["href"]
+        
+      
+        print(f"📤 Загружаю {FILE_NAME}...")
+        
+        with open(FILE_NAME, "rb") as f:
+            file_data = f.read()
+        
+        upload_request = urllib.request.Request(upload_url, data=file_data, method="PUT")
+        upload_request.add_header("Content-Type", "application/octet-stream")
+        
+        upload_response = urllib.request.urlopen(upload_request)
+        
+        if upload_response.status == 201:
+            print("✅ Файл успешно загружен на Яндекс.Диск!")
+            return True
+        else:
+            print(f"❌ Ошибка загрузки: {upload_response.status}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Ошибка: {e}")
+        return False
+upload_file()
